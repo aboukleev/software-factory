@@ -51,6 +51,5 @@ separate scope issue, add a line such as `Acceptance criteria: #35` or
 `Spec: #30` to the issue body. Both factory agents read the linked issue
 bodies. For UI work, name the seeded user, route, and observable behavior.
 
-Add `agent:auto-review` to an issue before applying `agent:implement` to
-request an independent review when the verified draft opens. Otherwise,
-apply `agent:review` to the draft when you want review to start.
+The implement workflow requests independent review after verification and
+draft creation. Add `agent:review` to the draft to retry the review handoff.

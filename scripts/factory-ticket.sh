@@ -8,7 +8,7 @@ if [[ ! "$issue" =~ ^[0-9]+$ ]]; then
   exit 1
 fi
 
-ticket=$(gh issue view "$issue" --repo "$GH_REPO" --json number,title,body,labels,comments)
+ticket=$(gh issue view "$issue" --repo "$GH_REPO" --json number,title,body,comments)
 jq -r '
   "# " + .title + " (#" + (.number | tostring) + ")\n\n" + .body
   + ([.comments[]
@@ -27,7 +27,3 @@ for reference in $references; do
   gh issue view "$reference" --repo "$GH_REPO" --json title,body,url --jq \
     '"\n\n## Linked scope: " + .title + "\n\n" + .url + "\n\n" + .body' >> "$destination"
 done
-
-if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
-  printf 'auto_review=%s\n' "$(jq -r 'any(.labels[]; .name == "agent:auto-review")' <<< "$ticket")" >> "$GITHUB_OUTPUT"
-fi
