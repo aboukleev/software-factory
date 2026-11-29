@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Form, useLocation } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { Form, useLocation, useNavigation } from "react-router";
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
 import type { UserRole } from "~/db/schema";
@@ -50,6 +50,37 @@ export function DevUI({
   const [minimized, setMinimized] = useState(false);
   const [open, setOpen] = useState(false);
   const location = useLocation();
+  const navigation = useNavigation();
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (navigation.state !== "idle") setOpen(false);
+  }, [navigation.state]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    function handlePointerDown(event: PointerEvent) {
+      if (
+        event.target instanceof Node &&
+        !panelRef.current?.contains(event.target)
+      ) {
+        setOpen(false);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+
   if (minimized) {
     return (
       <div className="fixed bottom-4 right-4 z-50">
@@ -67,7 +98,10 @@ export function DevUI({
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 w-72 rounded-lg border border-dashed bg-background/90 shadow-lg backdrop-blur-sm">
+    <div
+      ref={panelRef}
+      className="fixed bottom-4 right-4 z-50 w-72 rounded-lg border border-dashed bg-background/90 shadow-lg backdrop-blur-sm"
+    >
       <div className="flex items-center justify-between border-b border-dashed px-3 py-2">
         <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           DevUI · {users.length} users
