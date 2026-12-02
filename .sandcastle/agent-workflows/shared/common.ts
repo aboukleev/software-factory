@@ -25,13 +25,13 @@ export const writeJson = (filename: string, value: unknown): void => {
 // passes it the repository secret below.
 // Agent: OpenCode
 // Install: npm install -g opencode-ai
-// Secret: OPENCODE_API_KEY
+// Secret: OPENROUTER_API_KEY
 //
 // Sandcastle runs every agent with its permission checks skipped, so it can
 // use any tool.
-export const claudeAgent = () =>
-  sandcastle.opencode("qwen/qwen3.8-flash", {
+export const opencodeAgent = () =>
+  sandcastle.opencode("openrouter/qwen/qwen3.8-flash", {
     env: {
-      OPENROUTER_API_KEY: required("OPENCODE_API_KEY"),
+      OPENROUTER_API_KEY: required("OPENROUTER_API_KEY"),
     },
   });

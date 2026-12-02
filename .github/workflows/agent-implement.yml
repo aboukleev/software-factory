@@ -22,8 +22,8 @@ name: Agent — Implement A Ticket
 #   to it in prompt.md.
 #
 # WHAT IT NEEDS
-#   secrets.OPENCODE_API_KEY — the agent's auth token. To change the
-#     agent or how it is billed, see
+#   secrets.OPENROUTER_API_KEY — the provider key for OpenRouter. To change the
+#     agent or provider, see
 #     .sandcastle/agent-workflows/shared/common.ts.
 #   secrets.FACTORY_PAT — a fine-grained PAT on this repository with Issues,
 #     Pull requests, Contents, Workflows and Actions, all read/write. Every
@@ -184,7 +184,7 @@ jobs:
 
       - name: Build the ticket
         env:
-          OPENROUTER_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           # OpenCode writes detailed diagnostics to its log and, with this
           # flag enabled, mirrors them to stderr so they appear in the run log.
           OPENCODE_LOG_LEVEL: DEBUG
@@ -194,9 +194,9 @@ jobs:
           echo "OpenCode version: $(opencode --version)"
           echo "Node version: $(node --version)"
           if [ -n "${OPENROUTER_API_KEY:-}" ]; then
-            echo "OpenCode API key: configured (value hidden)"
+            echo "OpenRouter API key: configured (value hidden)"
           else
-            echo "OpenCode API key: missing"
+            echo "OpenRouter API key: missing"
           fi
           echo "OPENCODE_LOG_DIR=$HOME/.local/share/opencode/log" >> "$GITHUB_ENV"
           npx tsx .sandcastle/agent-workflows/implement/implement.ts
@@ -204,7 +204,7 @@ jobs:
       - name: Prepare redacted OpenCode diagnostic logs
         if: failure()
         env:
-          OPENROUTER_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
           node --input-type=module <<'NODE'
           import fs from "node:fs";
@@ -212,7 +212,7 @@ jobs:
 
           const source = process.env.OPENCODE_LOG_DIR;
           const destination = "/tmp/opencode-diagnostics";
-          const secret = process.env.OPENCODE_API_KEY;
+          const secret = process.env.OPENROUTER_API_KEY;
 
           if (!source || !fs.existsSync(source)) {
             console.log("No OpenCode log directory was created.");
