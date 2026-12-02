@@ -193,7 +193,7 @@ jobs:
           set -euo pipefail
           echo "OpenCode version: $(opencode --version)"
           echo "Node version: $(node --version)"
-          if [ -n "${OPENCODE_API_KEY:-}" ]; then
+          if [ -n "${OPENROUTER_API_KEY:-}" ]; then
             echo "OpenCode API key: configured (value hidden)"
           else
             echo "OpenCode API key: missing"
