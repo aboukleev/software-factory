@@ -185,7 +185,67 @@ jobs:
       - name: Build the ticket
         env:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
-        run: npx tsx .sandcastle/agent-workflows/implement/implement.ts
+          # OpenCode writes detailed diagnostics to its log and, with this
+          # flag enabled, mirrors them to stderr so they appear in the run log.
+          OPENCODE_LOG_LEVEL: DEBUG
+          OPENCODE_PRINT_LOGS: "1"
+        run: |
+          set -euo pipefail
+          echo "OpenCode version: $(opencode --version)"
+          echo "Node version: $(node --version)"
+          if [ -n "${OPENCODE_API_KEY:-}" ]; then
+            echo "OpenCode API key: configured (value hidden)"
+          else
+            echo "OpenCode API key: missing"
+          fi
+          echo "OPENCODE_LOG_DIR=$HOME/.local/share/opencode/log" >> "$GITHUB_ENV"
+          npx tsx .sandcastle/agent-workflows/implement/implement.ts
+
+      - name: Prepare redacted OpenCode diagnostic logs
+        if: failure()
+        env:
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          import path from "node:path";
+
+          const source = process.env.OPENCODE_LOG_DIR;
+          const destination = "/tmp/opencode-diagnostics";
+          const secret = process.env.OPENCODE_API_KEY;
+
+          if (!source || !fs.existsSync(source)) {
+            console.log("No OpenCode log directory was created.");
+            process.exit(0);
+          }
+
+          function copyLogs(directory) {
+            for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+              const sourcePath = path.join(directory, entry.name);
+              if (entry.isDirectory()) {
+                copyLogs(sourcePath);
+              } else if (entry.isFile() && entry.name.endsWith(".log")) {
+                const relativePath = path.relative(source, sourcePath);
+                const destinationPath = path.join(destination, relativePath);
+                fs.mkdirSync(path.dirname(destinationPath), { recursive: true });
+                let contents = fs.readFileSync(sourcePath, "utf8");
+                if (secret) contents = contents.replaceAll(secret, "[REDACTED]");
+                fs.writeFileSync(destinationPath, contents);
+              }
+            }
+          }
+
+          copyLogs(source);
+          NODE
+
+      - name: Upload OpenCode diagnostic logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: opencode-diagnostics-${{ github.run_id }}
+          path: /tmp/opencode-diagnostics/
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Check the agent committed
         # The agent owns the commits now, so this step owns the question of
