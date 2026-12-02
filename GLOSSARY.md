@@ -137,3 +137,10 @@ A Student's own writing about a Lesson, private to the Student who wrote it.
 One per Student per Lesson. A Note is not a Comment — a Comment is addressed
 to other people, a Note is addressed to nobody.
 _Avoid_: Annotation, scratchpad, memo
+
+**Lesson Notebook**:
+The one place at the bottom of a Lesson page where a Student's Note and the
+lesson's Questions & Discussion sit together. The Note inside it stays private
+to its Student; the Discussion around it is addressed to other people. Being
+side by side does not make them the same kind of writing.
+_Avoid_: notes section, the bit at the bottom, merged panel
