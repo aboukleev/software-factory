@@ -184,7 +184,7 @@ jobs:
 
       - name: Build the ticket
         env:
-          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           # OpenCode writes detailed diagnostics to its log and, with this
           # flag enabled, mirrors them to stderr so they appear in the run log.
           OPENCODE_LOG_LEVEL: DEBUG
@@ -204,7 +204,7 @@ jobs:
       - name: Prepare redacted OpenCode diagnostic logs
         if: failure()
         env:
-          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
         run: |
           node --input-type=module <<'NODE'
           import fs from "node:fs";

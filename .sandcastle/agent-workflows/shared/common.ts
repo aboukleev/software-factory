@@ -32,6 +32,6 @@ export const writeJson = (filename: string, value: unknown): void => {
 export const claudeAgent = () =>
   sandcastle.opencode("openrouter/qwen/qwen3.8-flash", {
     env: {
-      OPENCODE_API_KEY: required("OPENCODE_API_KEY"),
+      OPENROUTER_API_KEY: required("OPENCODE_API_KEY"),
     },
   });
