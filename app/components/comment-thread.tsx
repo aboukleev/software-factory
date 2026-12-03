@@ -3,7 +3,6 @@ import { useFetcher } from "react-router";
 import { toast } from "sonner";
 import { MessageSquare, Pencil, Reply, Trash2 } from "lucide-react";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent } from "~/components/ui/card";
 import { Textarea } from "~/components/ui/textarea";
 import { UserAvatar } from "~/components/user-avatar";
 import { cn, formatRelativeTime } from "~/lib/utils";
@@ -356,7 +355,6 @@ export function CommentThread({
   canModerate,
   canPost,
   instructorName,
-  framed = true,
 }: {
   comments: RenderedComment[];
   currentUserId: number | null;
@@ -364,14 +362,12 @@ export function CommentThread({
   canModerate: boolean;
   canPost: boolean;
   instructorName: string;
-  /** Render without its own Card, for embedding inside the Lesson Notebook. */
-  framed?: boolean;
 }) {
-  const body = (
+  return (
     <>
       <div className="mb-4 flex items-center gap-2">
         <MessageSquare className="size-5 text-primary" />
-        <h2 className="text-xl font-semibold">Questions &amp; Discussion</h2>
+        <h3 className="text-xl font-semibold">Questions &amp; Discussion</h3>
       </div>
 
       {comments.length === 0 ? (
@@ -407,13 +403,5 @@ export function CommentThread({
         </div>
       )}
     </>
-  );
-
-  if (!framed) return body;
-
-  return (
-    <Card className="mb-8">
-      <CardContent className="p-6">{body}</CardContent>
-    </Card>
   );
 }

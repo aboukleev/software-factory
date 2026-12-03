@@ -55,10 +55,9 @@ export function LessonNotebook({
           </div>
         )}
 
-        <div className={cn("border-t", currentUserId ? "my-6" : "mb-6")} />
+        {currentUserId && <div className="my-6 border-t" />}
 
         <CommentThread
-          framed={false}
           comments={comments}
           currentUserId={currentUserId}
           canModerate={canModerate}
@@ -73,11 +72,18 @@ export function LessonNotebook({
 function NoteEditor({ note }: { note: NotebookNote }) {
   const fetcher = useFetcher<{ ok: boolean; error?: string }>();
   const [body, setBody] = useState(note?.body ?? "");
+  const [attemptedBody, setAttemptedBody] = useState<string | null>(null);
   const draft = noteDraft(body);
-  const error = fetcher.data?.error ?? (draft.tooLong ? draft.error : null);
+  const serverError =
+    attemptedBody === body ? (fetcher.data?.error ?? null) : null;
+  const error = serverError ?? (body.length > 0 ? draft.error : null);
 
   return (
-    <fetcher.Form method="post" className="space-y-3">
+    <fetcher.Form
+      method="post"
+      className="space-y-3"
+      onSubmit={() => setAttemptedBody(body)}
+    >
       <input type="hidden" name="intent" value="save-note" />
       <NoteEditorHeader note={note} error={error} />
       <Textarea
@@ -148,7 +154,7 @@ function NoteEditorFooter({
       </Button>
 
       {error && (
-        <span role="alert" className="text-sm text-red-600">
+        <span role="alert" className="text-sm text-destructive">
           {error}
         </span>
       )}
