@@ -1319,7 +1319,6 @@ function FullLesson({
             </div>
           )}
 
-          {/* Lesson Notebook — the Student's Note and the Discussion together */}
           <LessonNotebook
             key={lesson.id}
             note={note}
