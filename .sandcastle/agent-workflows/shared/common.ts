@@ -30,7 +30,7 @@ export const writeJson = (filename: string, value: unknown): void => {
 // Sandcastle runs every agent with its permission checks skipped, so it can
 // use any tool.
 export const opencodeAgent = () =>
-  sandcastle.opencode("openrouter/qwen/qwen3.8-flash", {
+  sandcastle.opencode("openrouter/deepseek/deepseek-v4.1-flash", {
     env: {
       OPENROUTER_API_KEY: required("OPENROUTER_API_KEY"),
     },
