@@ -18,7 +18,6 @@ import {
 import { defaultNotifications } from "~/lib/notifications.server";
 import { isBookmarked, toggleBookmark } from "~/lib/bookmarks.server";
 import { getNote, saveNote } from "~/modules/notes/index.server";
-import { MAX_NOTE_LENGTH } from "~/modules/notes";
 import type { RenderedComment } from "~/components/comment-thread";
 import { LessonNotebook } from "~/components/lesson-notebook";
 import { db } from "~/db";
@@ -82,14 +81,7 @@ const editCommentSchema = z.object({
 });
 
 const saveNoteSchema = z.object({
-  body: z
-    .string()
-    .trim()
-    .min(1, "Write something before saving your note.")
-    .max(
-      MAX_NOTE_LENGTH,
-      `Your note is over ${MAX_NOTE_LENGTH.toLocaleString("en")} characters, so it was not saved.`
-    ),
+  body: z.string().trim(),
 });
 
 const deleteCommentSchema = z.object({
@@ -1329,6 +1321,7 @@ function FullLesson({
 
           {/* Lesson Notebook — the Student's Note and the Discussion together */}
           <LessonNotebook
+            key={lesson.id}
             note={note}
             comments={comments}
             currentUserId={currentUserId}

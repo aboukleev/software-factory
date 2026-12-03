@@ -3,6 +3,7 @@ import { createTestDb, seedBaseData, type TestDb } from "~/test/setup";
 import * as schema from "~/db/schema";
 import { UserRole } from "~/db/schema";
 import { plainText } from "~/lib/text";
+import { MAX_NOTE_LENGTH, noteDraft } from "../index";
 import { getNote, listNotes, saveNote } from "../index.server";
 
 const NOW = new Date(2026, 9, 6, 12, 0, 0);
@@ -162,5 +163,30 @@ describe("listing Notes", () => {
         },
       },
     ]);
+  });
+});
+
+describe("noteDraft and saveNote agree", () => {
+  it("accepts exactly the drafts the action accepts and refuses the rest", () => {
+    const saveable = ["Rewatch at 4:20", "a".repeat(MAX_NOTE_LENGTH)];
+    const refused = ["", "   ", "a".repeat(MAX_NOTE_LENGTH + 1)];
+
+    for (const body of saveable) {
+      expect(noteDraft(body).error).toBeNull();
+      expect(saveNote(db, base.user.id, lessonIds[0], body, NOW)).toMatchObject(
+        {
+          ok: true,
+        }
+      );
+    }
+
+    for (const body of refused) {
+      const draft = noteDraft(body);
+      expect(draft.error).not.toBeNull();
+      expect(saveNote(db, base.user.id, lessonIds[0], body, NOW)).toEqual({
+        ok: false,
+        error: draft.error,
+      });
+    }
   });
 });
