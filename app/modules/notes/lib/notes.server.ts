@@ -3,7 +3,7 @@ import * as schema from "~/db/schema";
 import { and, desc, eq } from "drizzle-orm";
 import { courses, lessons, modules, notes } from "~/db/schema";
 import { savedLessonColumns } from "~/lib/saved-lesson.server";
-import { MAX_NOTE_LENGTH } from "~/lib/notes";
+import { MAX_NOTE_LENGTH } from "./notes";
 import { plainText } from "~/lib/text";
 
 // Nothing outside the owning Student's Lesson page and Saved page may read a
@@ -84,7 +84,7 @@ export function listNotes(db: Db, studentId: number) {
     .from(notes)
     .innerJoin(lessons, eq(lessons.id, notes.lessonId))
     .innerJoin(modules, eq(modules.id, lessons.moduleId))
-    .innerJoin(courses, eq(courses.id, modules.courseId))
+    .innerJoin(courses, eq(modules.courseId, courses.id))
     .where(eq(notes.userId, studentId))
     .orderBy(desc(notes.updatedAt), desc(notes.id))
     .all();
