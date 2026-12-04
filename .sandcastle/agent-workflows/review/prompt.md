@@ -3,9 +3,15 @@ pull request #{{PR_NUMBER}}, and you know only what you read.
 
 Review it with the code-review skill, .agents/skills/code-review/SKILL.md:
 
-- fixed point: `origin/{{BASE_REF}}`
+- fixed point: `{{REVIEW_BASE}}`
+- diff stat: /tmp/review-diff-stat.txt
 - spec: /tmp/review-spec.md
 - standards: CODING_STANDARDS.md
+
+Read the stat and commit list, then dispatch the Spec and Standards reviews
+in parallel. Each reviewer reads the hunks and source it needs. Run focused
+checks for your fixes. The workflow verifies changed commits and any commit
+without matching implementation verification.
 
 Leave the human reviewer as little as possible. Fix every finding you can on
 `{{BRANCH}}`, and commit each fix through the pre-commit hook. The workflow
@@ -27,6 +33,6 @@ Write your verdict on the branch, after your fixes, to /tmp/review-verdict.md:
     Anything you wanted to fail the change for that no standard covers.
     The retro reads this list.
 
-When the change shows in the UI, save screenshots as PNGs in /tmp/evidence/.
-Reference each in the verdict by its absolute path, e.g.
+For UI verification and screenshots, follow the Factory browser section of
+docs/agents/agent-browser.md. Reference each screenshot by its absolute path, e.g.
 `![after](/tmp/evidence/after.png)`. The workflow uploads them.

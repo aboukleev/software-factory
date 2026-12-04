@@ -156,31 +156,14 @@ jobs:
             exit 1
           fi
 
+      - name: Set up the factory browser
+        uses: ./.github/actions/factory-browser
+
       - name: Read the ticket
+        id: ticket
         env:
           GH_TOKEN: ${{ secrets.FACTORY_PAT }}
-        run: |
-          set -euo pipefail
-          # A comment reaches the agent only when the person who wrote it has
-          # write access to this repo -- the same filter agent-explore.yml
-          # uses. The factory posts with FACTORY_PAT, so its comments are
-          # yours, and they pass. Explore's findings should: they are what the
-          # implementer most needs to see. The factory's status lines should
-          # not ("Building", "run failed"), so every one of them carries a
-          # hidden `<!-- factory:status -->` and is dropped here.
-          gh issue view "$ISSUE_NUMBER" --json number,title,body,labels,comments \
-            | jq '.comments |= map(select(
-                (.authorAssociation | IN("OWNER", "MEMBER", "COLLABORATOR"))
-                and (.body | contains("<!-- factory:status -->") | not)))' \
-            > /tmp/ticket.json
-          jq -r '
-            "# " + .title + "\n\n" + .body
-            + (if (.comments | length) > 0
-               then "\n\n## Comments\n"
-                 + ([.comments[] | "\n### " + .author.login + " (" + .createdAt + ")\n\n" + .body + "\n"] | join(""))
-               else "" end)
-          ' /tmp/ticket.json > /tmp/ticket.md
-          cat /tmp/ticket.md
+        run: bash scripts/factory-ticket.sh "$ISSUE_NUMBER" /tmp/ticket.md
 
       - name: Build the ticket
         env:
@@ -199,7 +182,12 @@ jobs:
             echo "OpenRouter API key: missing"
           fi
           echo "OPENCODE_LOG_DIR=$HOME/.local/share/opencode/log" >> "$GITHUB_ENV"
+          started=$SECONDS
           npx tsx .sandcastle/agent-workflows/implement/implement.ts
+          echo "Agent exited after $((SECONDS - started))s."
+          if [[ -s /tmp/pr-body.md ]]; then
+            echo "PR body was last written $(( $(date +%s) - $(stat -c %Y /tmp/pr-body.md) ))s before agent exit."
+          fi
 
       - name: Prepare redacted OpenCode diagnostic logs
         if: failure()
@@ -268,6 +256,20 @@ jobs:
           fi
           git log --oneline "$BASE..HEAD"
 
+      - name: Verify the implementation commit
+        id: verification
+        env:
+          BASE: ${{ steps.branch.outputs.base }}
+        run: bash scripts/factory-verify.sh "$BASE"
+
+      - name: Record verified commit and base
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.verification.outputs.receipt }}
+          path: ${{ runner.temp }}/factory-verification.txt
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Push
         env:
           GH_TOKEN: ${{ secrets.FACTORY_PAT }}
@@ -318,6 +320,15 @@ jobs:
             "${attach[@]}")"
           echo "url=$url" >> "$GITHUB_OUTPUT"
 
+      - name: Request opt-in review
+        if: steps.ticket.outputs.auto_review == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.FACTORY_PAT }}
+          PR_URL: ${{ steps.pr.outputs.url }}
+        run: |
+          gh label create agent:review --color 5319E7 --description 'Request an independent review' || true
+          gh pr edit "$PR_URL" --add-label agent:review
+
       - name: Mark blocked on failure
         if: failure()
         env:
@@ -334,7 +345,13 @@ jobs:
           where=""
           [ -n "$PR_URL" ] && where=" Pull request: ${PR_URL}, from \`${BRANCH}\`."
           retry=""
-          [ "$JOB_STATUS" = "failure" ] && retry=" Re-add \`agent:implement\` to retry."
+          if [ "$JOB_STATUS" = "failure" ]; then
+            if [ -n "$PR_URL" ]; then
+              retry=" Add \`agent:review\` to the draft to retry the review handoff."
+            else
+              retry=" Re-add \`agent:implement\` to retry."
+            fi
+          fi
           # Tagged, so the next run on this ticket leaves it out of the ticket.
           gh issue comment "$ISSUE_NUMBER" --body \
             "Implementer run **${JOB_STATUS}** — [logs](${RUN_URL}).${where}${retry} <!-- factory:status -->"

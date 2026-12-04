@@ -182,7 +182,15 @@ type Target = { file: string; lines: string[] | null };
  * only deletes lines, so it leaves nothing to mutate.
  */
 function changedTargets(): Target[] {
-  const base = findDiffBase();
+  const requestedBase = process.env.MUTATION_DIFF_BASE;
+  // Factory runs pin the same base as verification. Local runs use the
+  // course reset/branch reflog and retain explicit file arguments.
+  const base = requestedBase
+    ? git(["rev-parse", "--verify", `${requestedBase}^{commit}`])[0]
+    : findDiffBase();
+  if (requestedBase && (!base || !isAncestorOfHead(base))) {
+    throw new Error("MUTATION_DIFF_BASE must resolve to an ancestor of HEAD.");
+  }
   console.log(`Diffing against ${base ? base.slice(0, 7) : "nothing"}.\n`);
   const lines = new Map<string, string[]>();
   let file: string | null = null;
