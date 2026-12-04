@@ -2,23 +2,17 @@ import { Link } from "react-router";
 import { useState, useEffect } from "react";
 import type { Route } from "./+types/home";
 import { Button } from "~/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-} from "~/components/ui/card";
 import { CourseStatus } from "~/db/schema";
 import {
   BookOpen,
   GraduationCap,
   Users,
   ArrowRight,
-  User,
+  Sparkles,
   Moon,
   Sun,
 } from "lucide-react";
-import { CourseImage } from "~/components/course-image";
+import { CourseCard } from "~/components/course-card";
 import { DevUI } from "~/components/dev-ui";
 import { getCurrentUserId, getDevCountry } from "~/lib/session";
 import { getCountryTierInfo, COUNTRIES } from "~/lib/ppp";
@@ -234,50 +228,82 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </div>
       </header>
 
-      <section className="mx-auto max-w-6xl px-6 py-24 text-center">
-        <h1 className="text-5xl font-bold tracking-tight sm:text-6xl">
-          Learn to code,
-          <br />
-          <span className="text-muted-foreground">at your own pace</span>
-        </h1>
-        <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
-          Structured courses built by experienced instructors. Track your
-          progress, take quizzes, and build real-world skills.
-        </p>
-        <div className="mt-10 flex items-center justify-center gap-4">
-          <Button asChild size="lg">
-            <Link to="/courses">
-              Browse Courses
-              <ArrowRight className="ml-2 size-4" />
-            </Link>
-          </Button>
+      <section
+        data-testid="landing-hero"
+        className="mx-auto max-w-6xl px-6 py-20 lg:py-28"
+      >
+        <div className="grid items-center gap-12 lg:grid-cols-2">
+          <div className="max-w-xl">
+            <p className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/40 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <Sparkles className="size-3.5 text-primary" />
+              New courses every month
+            </p>
+            <h1 className="mt-6 text-5xl font-bold tracking-tight sm:text-6xl">
+              Learn to code,
+              <br />
+              <span className="text-muted-foreground">at your own pace</span>
+            </h1>
+            <p className="mt-6 text-lg text-muted-foreground">
+              Structured courses built by experienced instructors. Track your
+              progress, take quizzes, and build real-world skills.
+            </p>
+            <div className="mt-10 flex flex-wrap items-center gap-4">
+              <Button asChild size="lg">
+                <Link to="/courses">
+                  Browse Courses
+                  <ArrowRight className="ml-2 size-4" />
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="outline">
+                <Link to="/signup">Create free account</Link>
+              </Button>
+            </div>
+          </div>
+
+          {featuredCourses[0] && (
+            <div className="w-full max-w-md justify-self-start lg:justify-self-end">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Featured course
+              </p>
+              <CourseCard course={featuredCourses[0]} />
+            </div>
+          )}
         </div>
       </section>
 
-      <section className="border-y border-border bg-muted/50 py-16">
+      <section
+        data-testid="landing-stats"
+        className="border-y border-border bg-muted/50 py-16"
+      >
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-6 sm:grid-cols-3">
-          <div className="text-center">
-            <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-lg bg-primary/10">
+          <div className="flex items-start gap-4">
+            <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary/10">
               <BookOpen className="size-6 text-primary" />
             </div>
-            <p className="text-2xl font-bold">{totalCourses}</p>
-            <p className="text-sm text-muted-foreground">Available Courses</p>
+            <div>
+              <p className="text-2xl font-bold">{totalCourses}</p>
+              <p className="text-sm text-muted-foreground">Available Courses</p>
+            </div>
           </div>
-          <div className="text-center">
-            <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-lg bg-primary/10">
+          <div className="flex items-start gap-4">
+            <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary/10">
               <GraduationCap className="size-6 text-primary" />
             </div>
-            <p className="text-2xl font-bold">{totalCategories}</p>
-            <p className="text-sm text-muted-foreground">Categories</p>
+            <div>
+              <p className="text-2xl font-bold">{totalCategories}</p>
+              <p className="text-sm text-muted-foreground">Categories</p>
+            </div>
           </div>
-          <div className="text-center">
-            <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-lg bg-primary/10">
+          <div className="flex items-start gap-4">
+            <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary/10">
               <Users className="size-6 text-primary" />
             </div>
-            <p className="text-2xl font-bold">Self-paced</p>
-            <p className="text-sm text-muted-foreground">
-              Learn on your schedule
-            </p>
+            <div>
+              <p className="text-2xl font-bold">Self-paced</p>
+              <p className="text-sm text-muted-foreground">
+                Learn on your schedule
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -302,47 +328,15 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           </div>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {featuredCourses.map((course) => (
-              <Link
-                key={course.id}
-                to={`/courses/${course.slug}`}
-                className="group"
-              >
-                <Card className="h-full overflow-hidden pt-0 transition-shadow group-hover:shadow-md">
-                  <CourseImage
-                    src={course.coverImageUrl}
-                    alt={course.title}
-                    className="aspect-video w-full object-cover"
-                  />
-                  <CardHeader>
-                    <h3 className="font-semibold leading-snug group-hover:text-primary">
-                      {course.title}
-                    </h3>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="line-clamp-2 text-sm text-muted-foreground">
-                      {course.description}
-                    </p>
-                  </CardContent>
-                  <CardFooter className="flex items-center justify-between text-xs text-muted-foreground">
-                    <span className="flex items-center gap-1">
-                      <User className="size-3" />
-                      {course.instructorName ?? "Instructor"}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <BookOpen className="size-3" />
-                      {course.lessonCount} lessons
-                    </span>
-                  </CardFooter>
-                </Card>
-              </Link>
+              <CourseCard key={course.id} course={course} />
             ))}
           </div>
         </section>
       )}
 
       <footer className="border-t border-border py-8">
-        <div className="mx-auto max-w-6xl px-6 text-center text-sm text-muted-foreground">
-          Cadence
+        <div className="mx-auto max-w-6xl px-6 text-sm text-muted-foreground">
+          Cadence — Learn at your own pace.
         </div>
       </footer>
 
