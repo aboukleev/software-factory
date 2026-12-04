@@ -93,7 +93,8 @@ jobs:
   implement:
     # Every other label on every other issue stops here, for free.
     if: github.event.label.name == 'agent:implement'
-    runs-on: ubuntu-latest
+    # Playwright 1.57 supports Ubuntu 24.04 for Chromium headless shell.
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
 
     env:
