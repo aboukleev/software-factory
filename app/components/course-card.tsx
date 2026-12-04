@@ -8,7 +8,7 @@ import {
 } from "~/components/ui/card";
 import { CourseImage } from "~/components/course-image";
 
-export type CourseCardData = {
+type CourseCardData = {
   slug: string;
   title: string;
   description: string;

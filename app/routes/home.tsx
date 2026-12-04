@@ -11,6 +11,7 @@ import {
   Sparkles,
   Moon,
   Sun,
+  type LucideIcon,
 } from "lucide-react";
 import { CourseCard } from "~/components/course-card";
 import { DevUI } from "~/components/dev-ui";
@@ -93,6 +94,28 @@ function buildCourseQuery(
   return sorted.limit(limit).offset(offset).all();
 }
 
+function Stat({
+  icon: Icon,
+  value,
+  label,
+}: {
+  icon: LucideIcon;
+  value: string | number;
+  label: string;
+}) {
+  return (
+    <div data-testid="landing-stat" className="flex items-start gap-4">
+      <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+        <Icon className="size-6 text-primary" />
+      </div>
+      <div>
+        <p className="text-2xl font-bold">{value}</p>
+        <p className="text-sm text-muted-foreground">{label}</p>
+      </div>
+    </div>
+  );
+}
+
 function getLessonCountForCourse(courseId: number) {
   const courseModules = db
     .select({ id: modules.id })
@@ -131,7 +154,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     50,
     0
   );
-  const featured = courses.slice(0, 4).map((course) => ({
+  const featured = courses.slice(0, 5).map((course) => ({
     ...course,
     lessonCount: getLessonCountForCourse(course.id),
   }));
@@ -181,6 +204,13 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       localStorage.setItem("cadence-theme", next ? "dark" : "light");
     } catch {}
   }
+
+  const [heroCourse, ...moreFeaturedCourses] = featuredCourses;
+  const stats = [
+    { icon: BookOpen, value: totalCourses, label: "Available Courses" },
+    { icon: GraduationCap, value: totalCategories, label: "Categories" },
+    { icon: Users, value: "Self-paced", label: "Learn on your schedule" },
+  ];
 
   return (
     <div className="min-h-screen bg-background">
@@ -260,12 +290,12 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             </div>
           </div>
 
-          {featuredCourses[0] && (
+          {heroCourse && (
             <div className="w-full max-w-md justify-self-start lg:justify-self-end">
               <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Featured course
               </p>
-              <CourseCard course={featuredCourses[0]} />
+              <CourseCard course={heroCourse} />
             </div>
           )}
         </div>
@@ -276,39 +306,18 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         className="border-y border-border bg-muted/50 py-16"
       >
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-6 sm:grid-cols-3">
-          <div className="flex items-start gap-4">
-            <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-              <BookOpen className="size-6 text-primary" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold">{totalCourses}</p>
-              <p className="text-sm text-muted-foreground">Available Courses</p>
-            </div>
-          </div>
-          <div className="flex items-start gap-4">
-            <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-              <GraduationCap className="size-6 text-primary" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold">{totalCategories}</p>
-              <p className="text-sm text-muted-foreground">Categories</p>
-            </div>
-          </div>
-          <div className="flex items-start gap-4">
-            <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-              <Users className="size-6 text-primary" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold">Self-paced</p>
-              <p className="text-sm text-muted-foreground">
-                Learn on your schedule
-              </p>
-            </div>
-          </div>
+          {stats.map((stat) => (
+            <Stat
+              key={stat.label}
+              icon={stat.icon}
+              value={stat.value}
+              label={stat.label}
+            />
+          ))}
         </div>
       </section>
 
-      {featuredCourses.length > 0 && (
+      {moreFeaturedCourses.length > 0 && (
         <section className="mx-auto max-w-6xl px-6 py-20">
           <div className="mb-10 flex items-end justify-between">
             <div>
@@ -327,7 +336,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             </Button>
           </div>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {featuredCourses.map((course) => (
+            {moreFeaturedCourses.map((course) => (
               <CourseCard key={course.id} course={course} />
             ))}
           </div>
@@ -336,7 +345,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
       <footer className="border-t border-border py-8">
         <div className="mx-auto max-w-6xl px-6 text-sm text-muted-foreground">
-          Cadence — Learn at your own pace.
+          Cadence
         </div>
       </footer>
 
