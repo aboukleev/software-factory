@@ -16,7 +16,7 @@ import {
   raiseRefundRequest,
 } from "./refunds.server";
 import { isBookmarked, toggleBookmark } from "./bookmarks.server";
-import { getNote, saveNote } from "./notes.server";
+import { getNote, saveNote } from "~/modules/notes/index.server";
 import {
   fakeNotifications,
   type FakeNotifications,
