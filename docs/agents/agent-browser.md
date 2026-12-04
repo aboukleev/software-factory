@@ -63,3 +63,30 @@ load discovers dependencies Vite has not pre-bundled, and pushes a full-page
 reload a moment after the response has finished. Absorb it once against a
 throwaway load before the real loop; otherwise it lands mid-interaction and
 every click after it hits a page that is already navigating away.
+
+## Factory browser
+
+Implementation and review install the same lockfile-pinned Playwright Chromium.
+Run `npm run test:browser` against the migrated and seeded SQLite database.
+Playwright starts Vite on a dedicated port, waits for HTTP readiness, and stops
+it when the command ends. The lesson smoke test signs in as the seeded Emma
+Wilson and checks that navigating to the next lesson leaves the old draft behind.
+
+For UI changes, use the ticket's seeded user and route, assert the affected
+behavior, and capture the changed element. The evidence helper signs in as Emma
+by default, or as the seeded user specified by `EVIDENCE_USER_ID`, and scrolls the requested element into view before taking the screenshot.
+
+```bash
+EVIDENCE_ROUTE=/courses/introduction-to-typescript/lessons/1 \
+EVIDENCE_SELECTOR='form:has(input[value="save-note"])' \
+EVIDENCE_FILE=/tmp/evidence/after.png \
+npm run browser:evidence
+```
+
+Capture the baseline before editing when possible. During review, use a detached
+worktree at the pinned review base for a baseline. Keep it on its own seeded
+database. Install dependencies in the worktree and pass its absolute path as
+`FACTORY_BROWSER_CHECKOUT` to run the same evidence command against it.
+
+For local setup, run `npx playwright install chromium --only-shell` after
+installing the project dependencies.

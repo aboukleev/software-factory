@@ -43,3 +43,14 @@ Used by `/wayfinder`. The **map** is a single issue with **child** issues as tic
 - **Frontier query**: list the map's open children (`gh issue list --state open`, scoped to the map's sub-issues / task list), drop any with an open blocker (`issue_dependencies_summary.blocked_by > 0`, or an open issue in the `Blocked by` line) or an assignee; first in map order wins.
 - **Claim**: `gh issue edit <n> --add-assignee @me` — the session's first write.
 - **Resolve**: `gh issue comment <n> --body "<answer>"`, then `gh issue close <n>`, then append a context pointer (gist + link) to the map's Decisions-so-far.
+
+## Factory acceptance criteria
+
+Put the approved scope in the issue body or a maintainer comment. For a
+separate scope issue, add a line such as `Acceptance criteria: #35` or
+`Spec: #30` to the issue body. Both factory agents read the linked issue
+bodies. For UI work, name the seeded user, route, and observable behavior.
+
+Add `agent:auto-review` to an issue before applying `agent:implement` to
+request an independent review when the verified draft opens. Otherwise,
+apply `agent:review` to the draft when you want review to start.

@@ -9,7 +9,7 @@ import { runWithExtraction } from "../shared/run-with-extraction";
 import { diffLines } from "./diff-lines";
 import { reviewSchema } from "./review-schema";
 
-const BASE_REF = required("BASE_REF");
+const reviewBase = required("REVIEW_BASE");
 
 // The agent fixes and commits, writes the verdict file, and hands back the
 // findings it left. The workflow pushes the commits, posts the verdict and
@@ -23,7 +23,7 @@ const result = await runWithExtraction({
   promptArgs: {
     PR_NUMBER: required("PR_NUMBER"),
     BRANCH: required("BRANCH"),
-    BASE_REF,
+    REVIEW_BASE: reviewBase,
   },
   output: sandcastle.Output.object({ tag: "comments", schema: reviewSchema }),
   extractionPrompt: extractionPrompt("comments", reviewSchema),
@@ -33,7 +33,7 @@ const git = (...args: string[]): string =>
   execFileSync("git", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 
 // The diff after the agent's commits: the comments land on that.
-const hunks = diffLines(git("diff", `origin/${BASE_REF}...HEAD`));
+const hunks = diffLines(git("diff", reviewBase, "HEAD"));
 const { comments: found }: z.infer<typeof reviewSchema> = result.output;
 const comments = found.filter(({ path: file, line }) => {
   if (hunks.get(file)?.has(line)) return true;

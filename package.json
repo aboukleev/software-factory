@@ -28,7 +28,9 @@
     "format": "biome format --write . && prettier --write \"**/*.md\"",
     "format:check": "biome format . && prettier --check \"**/*.md\"",
     "check": "npm run format:check && npm run lint:oxlint && npm run typecheck && npm run lint:boundaries && npm run test",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test:browser": "playwright test lesson-notes.spec.ts",
+    "browser:evidence": "playwright test evidence.spec.ts"
   },
   "dependencies": {
     "@hello-pangea/dnd": "^18.0.1",
@@ -61,6 +63,7 @@
     "@biomejs/biome": "^2.5.15",
     "@clack/prompts": "^1.7.0",
     "@oxlint/plugins": "^1.85.0",
+    "@playwright/test": "1.57.0",
     "@react-router/dev": "8.3.0",
     "@stryker-mutator/core": "^10.0.0",
     "@stryker-mutator/vitest-runner": "^10.0.0",
@@ -96,7 +99,10 @@
     "fsevents@2.3.3": true
   },
   "overrides": {
-    "dompurify": "3.4.17"
+    "dompurify": "3.4.17",
+    "playwright": {
+      "fsevents": "2.3.3"
+    }
   },
   "lint-staged": {
     "*": [

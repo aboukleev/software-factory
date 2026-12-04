@@ -41,3 +41,6 @@ stryker.log
 
 # Emails written locally instead of sent
 .outbox/
+
+# Playwright output
+/test-results/
