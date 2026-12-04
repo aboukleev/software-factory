@@ -154,7 +154,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     50,
     0
   );
-  const featured = courses.slice(0, 5).map((course) => ({
+  const featured = courses.slice(0, 4).map((course) => ({
     ...course,
     lessonCount: getLessonCountForCourse(course.id),
   }));
@@ -205,7 +205,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     } catch {}
   }
 
-  const [heroCourse, ...moreFeaturedCourses] = featuredCourses;
   const stats = [
     { icon: BookOpen, value: totalCourses, label: "Available Courses" },
     { icon: GraduationCap, value: totalCategories, label: "Categories" },
@@ -262,42 +261,31 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         data-testid="landing-hero"
         className="mx-auto max-w-6xl px-6 py-20 lg:py-28"
       >
-        <div className="grid items-center gap-12 lg:grid-cols-2">
-          <div className="max-w-xl">
-            <p className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/40 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              <Sparkles className="size-3.5 text-primary" />
-              New courses every month
-            </p>
-            <h1 className="mt-6 text-5xl font-bold tracking-tight sm:text-6xl">
-              Learn to code,
-              <br />
-              <span className="text-muted-foreground">at your own pace</span>
-            </h1>
-            <p className="mt-6 text-lg text-muted-foreground">
-              Structured courses built by experienced instructors. Track your
-              progress, take quizzes, and build real-world skills.
-            </p>
-            <div className="mt-10 flex flex-wrap items-center gap-4">
-              <Button asChild size="lg">
-                <Link to="/courses">
-                  Browse Courses
-                  <ArrowRight className="ml-2 size-4" />
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link to="/signup">Create free account</Link>
-              </Button>
-            </div>
+        <div className="max-w-2xl">
+          <p className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/40 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <Sparkles className="size-3.5 text-primary" />
+            New courses every month
+          </p>
+          <h1 className="mt-6 text-5xl font-bold tracking-tight sm:text-6xl">
+            Learn to code,
+            <br />
+            <span className="text-muted-foreground">at your own pace</span>
+          </h1>
+          <p className="mt-6 text-lg text-muted-foreground">
+            Structured courses built by experienced instructors. Track your
+            progress, take quizzes, and build real-world skills.
+          </p>
+          <div className="mt-10 flex flex-wrap items-center gap-4">
+            <Button asChild size="lg">
+              <Link to="/courses">
+                Browse Courses
+                <ArrowRight className="ml-2 size-4" />
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <Link to="/signup">Create free account</Link>
+            </Button>
           </div>
-
-          {heroCourse && (
-            <div className="w-full max-w-md justify-self-start lg:justify-self-end">
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Featured course
-              </p>
-              <CourseCard course={heroCourse} />
-            </div>
-          )}
         </div>
       </section>
 
@@ -317,7 +305,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </div>
       </section>
 
-      {moreFeaturedCourses.length > 0 && (
+      {featuredCourses.length > 0 && (
         <section className="mx-auto max-w-6xl px-6 py-20">
           <div className="mb-10 flex items-end justify-between">
             <div>
@@ -336,7 +324,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             </Button>
           </div>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {moreFeaturedCourses.map((course) => (
+            {featuredCourses.map((course) => (
               <CourseCard key={course.id} course={course} />
             ))}
           </div>
